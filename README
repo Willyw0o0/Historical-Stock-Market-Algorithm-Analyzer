@@ -1,48 +1,76 @@
-Historical-Stock-Market-Algorithm-Analyzer
-
-Backtests trading algorithms on historical stock data and compares their performance across AAPL, TSLA, INTC, and MSFT.
-
 # Historical Stock Market Algorithm Analyzer
 
-Backtests rule-based trading strategies on historical stock data and compares their performance against a simple buy-and-hold baseline.
+Backtests two trading algorithms on historical stock data and compares each one to buy and hold. The program works with any stocks you provide.
 
-## What It Does
+## What the project does
 
-Most people assume active trading beats just holding a stock. This project tests that assumption directly instead of guessing.
+Many people assume active trading beats holding a stock. This project tests the assumption. The program replays fixed trading rules on years of daily prices, one day at a time, then compares the result to buying on day one and holding.
 
-It takes a fixed, repeatable trading rule (a strategy) and replays it against years of real historical price data, day by day, as if the trades had actually happened. It then compares the result against buy-and-hold: what would have happened if you bought the stock on day one and did nothing.
+The project tests only rule-based strategies. A gut-feeling decision has no rule to replay.
 
-This is not a general "does trading work" test. It only evaluates strategies that follow a clear rule. Gut-feeling decisions can't be backtested.
+## Algorithms
 
-## Strategies
+1. Moving average crossover. Buy when the 50 day average price rises above the 200 day average. Sell when the 50 day average falls below the 200 day average.
+2. RSI mean reversion. RSI scores recent gains against recent losses on a scale from 0 to 100. Buy when RSI drops below 30. Sell when RSI rises above 70.
+3. Buy and hold. Buy on the first day and hold to the last day. This is the baseline.
 
-- **Moving Average Crossover** — calculates a short-term and a long-term moving average of price. Buys when the short-term average crosses above the long-term average (upward momentum), sells when it crosses below (downward momentum).
-- Additional strategies (RSI, MACD, Bollinger Bands) planned as the project expands.
+Each strategy trades one day after the signal appears, so the test never uses future prices.
 
-## Data
+## Metrics
 
-Historical daily OHLCV (Open, High, Low, Close, Volume) data for:
+- Total return
+- Maximum drawdown, the largest drop from a peak to a later low
+- Daily and yearly volatility
+- Correlation between stocks
 
-- **AAPL** — stable large-cap
-- **TSLA** — volatile growth stock
-- **INTC** — semiconductor, sideways/declining stretch
-- **MSFT** — stable large-cap, secondary benchmark
+## Output
 
-Data covers each stock's history through early April 2020, sourced from a public Kaggle dataset of historical stock prices.
+The program prints a summary table, a results table for all three approaches, the best and worst case, and the best option for each stock. The program draws four charts: price history, growth of one dollar per stock, and total return by stock and algorithm on a linear and a log scale.
 
-## How It Works
+## Setup
 
-1. Load historical price data for each stock.
-2. Apply a strategy's buy/sell rules to generate signals.
-3. Simulate a portfolio trading on those signals across the historical period.
-4. Measure performance: total return, max drawdown, win rate, Sharpe ratio.
-5. Compare against buy-and-hold on the same stock and period.
-6. Repeat across strategies and stocks to see which hold up and which only worked by luck on one stock during one period.
+Requires Python 3.11 or newer.
 
-## Status
+Install the packages:
 
-Early development. Currently building the data loading and backtesting pipeline.
+    python -m pip install -r requirements.txt
+
+Run the program:
+
+    python stock_analyzer.py
+
+The program asks for tickers. Example input:
+
+    AAPL, TSLA, INTC, MSFT
+
+## Data format
+
+Place one CSV file per stock in the data folder. Name each file TICKER.csv. Each file needs a Date column and an Adj Close column, the format Yahoo Finance exports.
+
+The program picks the date window all files share. The window needs about 500 days of shared history, because the 200 day average needs 200 days of prices before the first signal.
+
+The included files come from a public Kaggle dataset of historical stock prices through early April 2020.
+
+## Results
+
+AAPL: best return was Buy Hold at 4.8446. Best algorithm was Crossover at 3.5759. Safest was RSI at -0.2994.
+TSLA: best return was Buy Hold at 18.5359. Best algorithm was Crossover at 4.5298. Safest was Crossover at -0.6063.
+INTC: best return was Buy Hold at 2.4576. Best algorithm was RSI at 1.3797. Safest was RSI at -0.2521.
+MSFT: best return was Buy Hold at 6.3601. Best algorithm was Crossover at 3.6499. Safest was RSI at -0.2163.
+
+Findings:
+
+- Buy and hold earned the highest total return on every stock.
+- The crossover earned more than RSI on AAPL, TSLA, and MSFT. RSI earned more on INTC.
+- Both algorithms sat in cash for long stretches, so both missed gains in a rising market.
+
+## Limits
+
+- All four stocks rose from 2011 to 2020. Strategies that sit in cash lose ground in a rising market. A falling or sideways market gives different results.
+- The test ignores trading costs and taxes.
+- Each algorithm uses one set of parameters. Other windows give other results.
+- Past results do not predict future results.
 
 ## Tech
 
-Python, pandas
+Python, pandas, numpy, matplotlib
