@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximum Subarray on Stock Returns</title>
+<meta name="description" content="Three maximum subarray algorithms benchmarked on 31,044 real daily stock returns. CPS 3440 Analysis of Algorithms, NJCU.">
+<style>
+:root {
+  --bg: #fafaf7; --surface: #ffffff; --ink: #1c1d1f; --muted: #5d6066; --line: #dedcd4;
+  --accent: #1b5e8a; --brute: #b4442f; --dc: #2471a3; --kad: #1e8449; --band: rgba(27,94,138,.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161a; --surface: #1c1f25; --ink: #eceae4; --muted: #a0a4ac; --line: #343841;
+    --accent: #6cb4e4; --brute: #e0735c; --dc: #5aa6e0; --kad: #4fc27f; --band: rgba(108,180,228,.18);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14161a; --surface: #1c1f25; --ink: #eceae4; --muted: #a0a4ac; --line: #343841;
+  --accent: #6cb4e4; --brute: #e0735c; --dc: #5aa6e0; --kad: #4fc27f; --band: rgba(108,180,228,.18);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 17px/1.6 Georgia, "Times New Roman", serif;
+}
+a { color: var(--accent); }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+header.nav {
+  position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line);
+}
+header.nav .wrap { display: flex; gap: 16px; align-items: center; flex-wrap: nowrap; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; scrollbar-width: none; }
+header.nav .wrap::-webkit-scrollbar { display: none; }
+header.nav strong { font: 600 15px system-ui, sans-serif; margin-right: auto; white-space: nowrap; }
+header.nav a { font: 14px system-ui, sans-serif; color: var(--muted); text-decoration: none; white-space: nowrap; }
+header.nav a:hover { color: var(--ink); }
+section { padding: 56px 0 8px; scroll-margin-top: 44px; }
+h1, h2, h3 { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.2; }
+h1 { font-size: clamp(32px, 6vw, 52px); margin: 0 0 16px; letter-spacing: -0.02em; }
+h2 { font-size: 26px; margin: 0 0 14px; letter-spacing: -0.01em; }
+h3 { font-size: 17px; margin: 22px 0 6px; }
+.lede { font-size: 20px; color: var(--muted); max-width: 640px; }
+.kicker { font: 600 13px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.hero { padding-top: 64px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 28px 0; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.stat b { display: block; font: 700 28px system-ui, sans-serif; letter-spacing: -0.02em; }
+.stat span { font: 14px system-ui, sans-serif; color: var(--muted); }
+figure { margin: 18px 0; }
+figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+figcaption { font: 14px system-ui, sans-serif; color: var(--muted); margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; font: 15px system-ui, sans-serif; background: var(--surface); }
+th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+th { background: color-mix(in srgb, var(--surface) 88%, var(--ink) 12%); }
+.scroll { overflow-x: auto; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin: 16px 0; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.btns button {
+  font: 600 14px system-ui, sans-serif; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+}
+.btns button[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.readout { font: 15px system-ui, sans-serif; color: var(--muted); min-height: 44px; }
+.readout b { color: var(--ink); }
+svg { width: 100%; height: auto; display: block; }
+svg text { font: 12px system-ui, sans-serif; fill: var(--muted); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.algo { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.algo.b { border-top-color: var(--brute); } .algo.d { border-top-color: var(--dc); } .algo.k { border-top-color: var(--kad); }
+.algo h3 { margin-top: 0; }
+.algo small { font: 13px system-ui, sans-serif; color: var(--muted); }
+pre { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+input[type=range] { width: 100%; }
+.meter { display: grid; grid-template-columns: 130px 1fr 130px; gap: 8px 10px; align-items: center; font: 14px system-ui, sans-serif; margin-top: 10px; }
+.meter .bar { height: 14px; border-radius: 3px; min-width: 2px; }
+.meter .val { text-align: right; font-variant-numeric: tabular-nums; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.links a { font: 600 15px system-ui, sans-serif; padding: 10px 16px; border: 1px solid var(--accent); border-radius: 8px; text-decoration: none; }
+.links a:hover { background: var(--accent); color: var(--bg); }
+footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 24px 0 40px; font: 14px system-ui, sans-serif; color: var(--muted); }
+@media (max-width: 560px) { .meter { grid-template-columns: 1fr; } .meter .val { text-align: left; } body { font-size: 16px; } }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <strong>Max Subarray on Stock Returns</strong>
+    <a href="#problem">Problem</a><a href="#dataset">Dataset</a><a href="#solution">Solution</a>
+    <a href="#algorithms">Algorithms</a><a href="#complexity">Complexity</a><a href="#results">Results</a>
+    <a href="#demo">Demo</a><a href="#tech">Tech</a><a href="#team">Team</a><a href="#resources">Resources</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="home" class="hero">
+  <div class="kicker">CPS 3440 Analysis of Algorithms &middot; NJCU &middot; Fall 2026</div>
+  <h1>Which buy and sell window earned the most? Three algorithms answer. At 100,000 values, one finishes 19,650 times faster.</h1>
+  <p class="lede">I implemented brute force, divide and conquer, and Kadane's algorithm. I ran all three on 31,044 real daily stock returns and measured how each one scales.</p>
+  <div class="stats">
+    <div class="stat"><b>158.8 s</b><span>brute force at 100,000 values</span></div>
+    <div class="stat"><b>130 ms</b><span>divide and conquer, same input</span></div>
+    <div class="stat"><b>8 ms</b><span>Kadane, same input</span></div>
+    <div class="stat"><b>41 ms</b><span>Kadane at 1,000,000 values</span></div>
+  </div>
+  <figure>
+    <img src="assets/runtime_vs_n.png" alt="Log-log chart of median runtime against input size for the three algorithms">
+    <figcaption>Median runtime against input size, log-log axes. Slopes: 1.96, 1.05, and 0.995.</figcaption>
+  </figure>
+</section>
+
+<section id="problem">
+  <h2>The Problem</h2>
+  <p>You look at a stock's price history and ask one question. If you had bought once and sold once, which window would have earned the most?</p>
+  <p>The answer sets a ceiling for any trading strategy on the same history. Computing it is the maximum subarray problem. Take the daily log returns. Find the contiguous block with the largest sum. The block marks the buy day and the sell day. One dollar grows by e raised to the block sum.</p>
+  <p>The task looks at the past. This project does not predict prices.</p>
+</section>
+
+<section id="dataset">
+  <h2>Dataset</h2>
+  <p>Daily prices for AAPL, INTC, MSFT, and TSLA from a public Kaggle collection, through 1 April 2020. Each file holds Date, Open, High, Low, Close, Adj Close, and Volume. The code uses Adj Close.</p>
+  <div class="scroll"><table>
+    <tr><th>Ticker</th><th>First date</th><th>Last date</th><th>Daily log returns</th></tr>
+    <tr><td>AAPL</td><td>1980-12-12</td><td>2020-04-01</td><td>9,908</td></tr>
+    <tr><td>INTC</td><td>1980-03-17</td><td>2020-04-01</td><td>10,097</td></tr>
+    <tr><td>MSFT</td><td>1986-03-13</td><td>2020-04-01</td><td>8,583</td></tr>
+    <tr><td>TSLA</td><td>2010-06-29</td><td>2020-04-01</td><td>2,456</td></tr>
+  </table></div>
+  <p>Together the files give 31,044 real returns. Benchmark inputs above this size are bootstrap samples drawn with replacement from the pooled returns, with a fixed seed.</p>
+  <p>Source: Kaggle, "[DATASET TITLE]" by [AUTHOR].</p>
+</section>
+
+<section id="solution">
+  <h2>Our Solution</h2>
+  <p>A Python project with three parts.</p>
+  <ul>
+    <li><b>Algorithms.</b> Three implementations of maximum subarray with the same input and output, backed by 25 automated tests.</li>
+    <li><b>Benchmarks.</b> Scripts which time each algorithm from 1,000 to 1,000,000 values, count exact steps, fit log-log slopes, and draw the charts on this page.</li>
+    <li><b>Case study.</b> The best-window result serves as a hindsight ceiling for a moving average crossover rule and an RSI rule.</li>
+  </ul>
+  <p>You interact with the project in two ways. Run <code>python src/best_window.py TSLA</code> to see all three algorithms find the same window. Or use the demos below.</p>
+</section>
+
+<section id="algorithms">
+  <h2>Algorithms</h2>
+  <p>Three correct algorithms in three complexity classes. Each shows what a better design buys.</p>
+  <div class="cols">
+    <div class="algo b"><h3>Brute force</h3><small>Baseline</small>
+      <p>Try every start day. Extend the block one day at a time with a running sum. Keep the best. Simple and slow.</p></div>
+    <div class="algo d"><h3>Divide and conquer</h3><small>Course algorithm</small>
+      <p>The best block lies in the left half, the right half, or across the midpoint. Solve both halves, then scan outward from the midpoint.</p></div>
+    <div class="algo k"><h3>Kadane's algorithm</h3><small>Optimized</small>
+      <p>One pass. Track the best block ending today. Restart when the running sum turns negative.</p></div>
+  </div>
+<pre>KADANE(a, N)
+  best &lt;- cur &lt;- a[0], start &lt;- bestL &lt;- bestR &lt;- 0
+  for i &lt;- 1 to N-1
+    if cur &lt; 0 then cur &lt;- a[i], start &lt;- i
+    else cur &lt;- cur + a[i]
+    if cur &gt; best then best &lt;- cur, bestL &lt;- start, bestR &lt;- i
+  return (best, bestL, bestR)</pre>
+  <p>Full pseudocode and correctness arguments are in <a href="https://github.com/Willyw0o0/Historical-Stock-Market-Algorithm-Analyzer/blob/main/docs/ALGORITHMS.md">docs/ALGORITHMS.md</a>.</p>
+</section>
+
+<section id="complexity">
+  <h2>Complexity</h2>
+  <div class="scroll"><table>
+    <tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Extra space</th></tr>
+    <tr><td>Brute force</td><td>&Theta;(N&sup2;)</td><td>&Theta;(N&sup2;)</td><td>&Theta;(N&sup2;)</td><td>O(1)</td></tr>
+    <tr><td>Divide and conquer</td><td>&Theta;(N log N)</td><td>&Theta;(N log N)</td><td>&Theta;(N log N)</td><td>O(log N)</td></tr>
+    <tr><td>Kadane</td><td>&Theta;(N)</td><td>&Theta;(N)</td><td>&Theta;(N)</td><td>O(1)</td></tr>
+  </table></div>
+  <p>No loop exits early, so input values do not change the step count. No algorithm solves the problem in less than &Omega;(N) time, so Kadane's algorithm is asymptotically optimal. The problem is easy. Brute force is slow because of its design.</p>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <div class="scroll"><table>
+    <tr><th>N</th><th>Brute force</th><th>Divide and conquer</th><th>Kadane</th></tr>
+    <tr><td>1,000</td><td>15.2 ms</td><td>1.22 ms</td><td>0.075 ms</td></tr>
+    <tr><td>10,000</td><td>1,548 ms</td><td>11.0 ms</td><td>0.47 ms</td></tr>
+    <tr><td>100,000</td><td>158,822 ms</td><td>129.9 ms</td><td>8.08 ms</td></tr>
+    <tr><td>1,000,000</td><td>not run</td><td>1,357 ms</td><td>41.5 ms</td></tr>
+  </table></div>
+  <p>Median runtimes on real-return inputs. Brute force at 1,000,000 needs about 5 &times; 10<sup>11</sup> steps, an estimated 4.4 hours, so the run stops at 100,000.</p>
+  <div class="scroll"><table>
+    <tr><th>Algorithm</th><th>Predicted slope</th><th>Measured runtime slope</th><th>Measured step slope</th></tr>
+    <tr><td>Brute force</td><td>2</td><td>1.962</td><td>2.000</td></tr>
+    <tr><td>Divide and conquer</td><td>1 to 1.09</td><td>1.046</td><td>1.090</td></tr>
+    <tr><td>Kadane</td><td>1</td><td>0.995</td><td>1.000</td></tr>
+  </table></div>
+  <figure>
+    <img src="assets/comparisons_vs_n.png" alt="Measured step counts against theory curves">
+    <figcaption>Measured steps (solid) match theory (dashed) exactly.</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/normalized_runtime.png" alt="Runtime divided by predicted growth">
+    <figcaption>Runtime divided by predicted growth. A flat line means theory fits. Fixed overhead lifts the small sizes.</figcaption>
+  </figure>
+  <h3>Case study, 2011-04-13 to 2020-04-01</h3>
+  <p>Buy and hold earned 47 to 75 percent of the best single-trade growth. Neither the 50 and 200 day crossover rule nor the 14 day RSI rule beat buy and hold on any of the four stocks.</p>
+  <div class="scroll"><table>
+    <tr><th>Ticker</th><th>Buy and hold</th><th>Crossover</th><th>RSI</th><th>Best single trade</th></tr>
+    <tr><td>AAPL</td><td>&times;5.84</td><td>&times;4.58</td><td>&times;2.18</td><td>&times;8.37</td></tr>
+    <tr><td>TSLA</td><td>&times;19.54</td><td>&times;5.53</td><td>&times;1.73</td><td>&times;41.80</td></tr>
+    <tr><td>INTC</td><td>&times;3.46</td><td>&times;1.58</td><td>&times;2.38</td><td>&times;4.59</td></tr>
+    <tr><td>MSFT</td><td>&times;7.36</td><td>&times;4.65</td><td>&times;2.96</td><td>&times;9.78</td></tr>
+  </table></div>
+  <p style="color:var(--muted);font:14px system-ui,sans-serif">Benchmarks ran on a shared two-core cloud machine in CPython. Timings change by machine. Exponents and step counts do not.</p>
+</section>
+
+<section id="demo">
+  <h2>Demo and Visualizations</h2>
+
+  <h3>1. Find the best window</h3>
+  <p>Pick a stock. The shaded band marks the window all three algorithms return. Hover the chart to read prices.</p>
+  <div class="card">
+    <div class="btns" id="tickers" role="group" aria-label="Choose a ticker"></div>
+    <svg id="price" viewBox="0 0 900 340" role="img" aria-label="Adjusted close price with the best buy and sell window shaded"></svg>
+    <div class="readout" id="readout"></div>
+  </div>
+
+  <h3>2. Watch the gap grow</h3>
+  <p>Slide the input size. Bars show how many steps each algorithm needs. The time estimate uses the measured cost per step.</p>
+  <div class="card">
+    <label for="nslider"><b>N =</b> <span id="nval"></span> values</label>
+    <input id="nslider" type="range" min="3" max="6" step="0.02" value="5">
+    <div class="meter" id="meter"></div>
+    <p class="readout" id="gapnote"></p>
+  </div>
+</section>
+
+<section id="tech">
+  <h2>Technologies</h2>
+  <ul>
+    <li>Python 3, standard library only for the algorithms and the data loader</li>
+    <li>pytest, 25 tests</li>
+    <li>matplotlib for the charts</li>
+    <li>pandas and NumPy for the trading-rule case study</li>
+    <li>Git and GitHub, GitHub Pages for this site</li>
+  </ul>
+</section>
+
+<section id="team">
+  <h2>Team</h2>
+  <p><b>William Andujar</b>, computer science junior at New Jersey City University. Solo project.</p>
+  <ul>
+    <li>Chose the problem and designed the study.</li>
+    <li>Ran the benchmark experiments and checked the results.</li>
+    <li>Wrote the technical paper and built this site.</li>
+  </ul>
+  <p>Claude, an AI assistant from Anthropic, helped write the code, tests, and drafts. The instructor approved this use of AI.</p>
+  <h3>Resume bullets</h3>
+  <ul>
+    <li>Implemented and benchmarked brute force, divide and conquer, and Kadane's algorithms for maximum subarray on 31,044 real daily stock returns, with 25 automated tests.</li>
+    <li>Designed scalability experiments from 1,000 to 1,000,000 inputs. Fitted slopes of 1.96, 1.05, and 0.995 matched predicted growth. Published code, results, and paper on GitHub.</li>
+  </ul>
+</section>
+
+<section id="resources">
+  <h2>Resources</h2>
+  <div class="links">
+    <a href="https://github.com/Willyw0o0/Historical-Stock-Market-Algorithm-Analyzer">Source code</a>
+    <a href="[PAPER LINK]">Technical paper</a>
+    <a href="[PRESENTATION LINK]">Presentation</a>
+    <a href="https://github.com/Willyw0o0">GitHub profile</a>
+    <a href="https://willyw0o0.github.io">Portfolio</a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">CPS 3440 Analysis of Algorithms, Fall 2026. This project analyzes past data and gives no investment advice.</div>
+</footer>
+
+<script src="site_data.js"></script>
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+  /* ---------- Demo 1: price chart with best window ---------- */
+  var svg = document.getElementById("price");
+  var readout = document.getElementById("readout");
+  var btnBox = document.getElementById("tickers");
+  var W = 900, H = 340, L = 54, R = 12, T = 12, B = 28;
+  var current = "TSLA";
+
+  function draw(t) {
+    current = t;
+    var d = SITE_DATA[t];
+    var n = d.dates.length;
+    var t0 = Date.parse(d.dates[0]), t1 = Date.parse(d.dates[n - 1]);
+    var lo = Math.min.apply(null, d.prices), hi = Math.max.apply(null, d.prices);
+    var llo = Math.log10(lo), lhi = Math.log10(hi);
+    function X(date) { return L + (Date.parse(date) - t0) / (t1 - t0) * (W - L - R); }
+    function Y(p) { return T + (1 - (Math.log10(p) - llo) / (lhi - llo)) * (H - T - B); }
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    for (var e = Math.ceil(llo); e <= Math.floor(lhi); e++) {
+      var y = Y(Math.pow(10, e));
+      svg.appendChild(el("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: css("--line"), "stroke-width": 1 }));
+      svg.appendChild(el("text", { x: L - 6, y: y + 4, "text-anchor": "end" }, "$" + Math.pow(10, e)));
+    }
+    var y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1).getUTCFullYear();
+    var stepY = (y1 - y0) > 25 ? 10 : 2;
+    for (var yr = Math.ceil(y0 / stepY) * stepY; yr <= y1; yr += stepY) {
+      var x = X(yr + "-01-01");
+      svg.appendChild(el("line", { x1: x, x2: x, y1: H - B, y2: H - B + 4, stroke: css("--muted") }));
+      svg.appendChild(el("text", { x: x, y: H - 8, "text-anchor": "middle" }, String(yr)));
+    }
+    var bx = X(d.buy), sx = X(d.sell);
+    svg.appendChild(el("rect", { x: bx, y: T, width: Math.max(sx - bx, 1), height: H - T - B, fill: css("--band") }));
+
+    var pts = d.dates.map(function (dt, i) { return X(dt).toFixed(1) + "," + Y(d.prices[i]).toFixed(1); }).join(" ");
+    svg.appendChild(el("polyline", { points: pts, fill: "none", stroke: css("--ink"), "stroke-width": 1.4, "stroke-linejoin": "round" }));
+
+    function mark(date, price, color, label, anchor) {
+      svg.appendChild(el("circle", { cx: X(date), cy: Y(price), r: 5, fill: color, stroke: css("--bg"), "stroke-width": 2 }));
+      svg.appendChild(el("text", { x: X(date) + (anchor === "end" ? -9 : 9), y: Y(price) + (label === "Buy" ? -9 : 15), "text-anchor": anchor, style: "font-weight:600;fill:" + color }, label));
+    }
+    var bi = d.dates.indexOf(d.buy), si = d.dates.indexOf(d.sell);
+    mark(d.buy, d.prices[bi], css("--kad"), "Buy", "start");
+    mark(d.sell, d.prices[si], css("--brute"), "Sell", "end");
+
+    var cross = el("line", { y1: T, y2: H - B, stroke: css("--muted"), "stroke-dasharray": "3 3", visibility: "hidden" });
+    svg.appendChild(cross);
+    var hit = el("rect", { x: L, y: T, width: W - L - R, height: H - T - B, fill: "transparent" });
+    svg.appendChild(hit);
+    hit.addEventListener("mousemove", function (ev) {
+      var r = svg.getBoundingClientRect();
+      var px = (ev.clientX - r.left) / r.width * W;
+      var best = 0, bd = 1e9;
+      for (var i = 0; i < n; i++) { var dx = Math.abs(X(d.dates[i]) - px); if (dx < bd) { bd = dx; best = i; } }
+      cross.setAttribute("x1", X(d.dates[best])); cross.setAttribute("x2", X(d.dates[best]));
+      cross.setAttribute("visibility", "visible");
+      readout.innerHTML = "<b>" + d.dates[best] + "</b> adjusted close <b>$" + d.prices[best].toFixed(2) + "</b>";
+    });
+    hit.addEventListener("mouseleave", function () { cross.setAttribute("visibility", "hidden"); summary(); });
+    summary();
+
+    function summary() {
+      readout.innerHTML = "<b>" + t + "</b> best window: buy <b>" + d.buy + "</b>, sell <b>" + d.sell + "</b>. " +
+        "One dollar grows to <b>$" + d.growth.toLocaleString() + "</b> over " + d.days.toLocaleString() + " trading days. " +
+        "Found in " + d.n.toLocaleString() + " daily returns. Brute force, divide and conquer, and Kadane return the same window.";
+    }
+    Array.prototype.forEach.call(btnBox.children, function (b) { b.setAttribute("aria-pressed", String(b.textContent === t)); });
+  }
+  Object.keys(SITE_DATA).forEach(function (t) {
+    var b = document.createElement("button");
+    b.textContent = t; b.type = "button";
+    b.addEventListener("click", function () { draw(t); });
+    btnBox.appendChild(b);
+  });
+  draw(current);
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { draw(current); });
+  }
+
+  /* ---------- Demo 2: step counts and time estimates ---------- */
+  var NS_PER_STEP = { brute: 31.8, dc: 68, kad: 41 }; // measured at the largest size each ran
+  var slider = document.getElementById("nslider");
+  var meter = document.getElementById("meter");
+  var nval = document.getElementById("nval");
+  var gap = document.getElementById("gapnote");
+
+  function fmtSteps(x) {
+    if (x >= 1e9) return (x / 1e9).toFixed(2) + " billion";
+    if (x >= 1e6) return (x / 1e6).toFixed(2) + " million";
+    return Math.round(x).toLocaleString();
+  }
+  function fmtTime(s) {
+    if (s < 1e-3) return (s * 1e6).toFixed(0) + " µs";
+    if (s < 1) return (s * 1e3).toFixed(1) + " ms";
+    if (s < 120) return s.toFixed(1) + " s";
+    if (s < 7200) return (s / 60).toFixed(1) + " min";
+    if (s < 172800) return (s / 3600).toFixed(1) + " h";
+    return (s / 86400).toFixed(1) + " days";
+  }
+  function update() {
+    var N = Math.round(Math.pow(10, parseFloat(slider.value)));
+    nval.textContent = N.toLocaleString();
+    var rows = [
+      ["Brute force", N * (N + 1) / 2, NS_PER_STEP.brute, css("--brute")],
+      ["Divide and conquer", N * Math.log2(N), NS_PER_STEP.dc, css("--dc")],
+      ["Kadane", N - 1, NS_PER_STEP.kad, css("--kad")]
+    ];
+    var max = rows[0][1];
+    meter.innerHTML = "";
+    rows.forEach(function (r) {
+      var w = Math.max(0.3, Math.log10(Math.max(r[1], 1)) / Math.log10(max) * 100);
+      var a = document.createElement("div"); a.textContent = r[0];
+      var barWrap = document.createElement("div");
+      var bar = document.createElement("div"); bar.className = "bar"; bar.style.width = w + "%"; bar.style.background = r[3];
+      barWrap.appendChild(bar);
+      var v = document.createElement("div"); v.className = "val";
+      v.innerHTML = fmtSteps(r[1]) + " steps<br><b>" + fmtTime(r[1] * r[2] * 1e-9) + "</b>";
+      meter.appendChild(a); meter.appendChild(barWrap); meter.appendChild(v);
+    });
+    var ratio = rows[0][1] / rows[2][1];
+    gap.innerHTML = "Brute force needs <b>" + Math.round(ratio).toLocaleString() + "</b> times the steps of Kadane at this size. " +
+      "Bars use a log scale. Times are rough estimates from measured cost per step on a shared cloud machine.";
+  }
+  slider.addEventListener("input", update);
+  update();
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
+  }
+})();
+</script>
+</body>
+</html>
