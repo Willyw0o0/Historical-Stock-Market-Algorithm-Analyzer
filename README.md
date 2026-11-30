@@ -129,6 +129,12 @@ The suite has 25 tests. They cover single-element, empty, all-negative, all-posi
 
 William Andujar, solo project. Designed the study, ran the experiments, and wrote the paper
 
+## Links
+
+- Project website: https://willyw0o0.github.io/Historical-Stock-Market-Algorithm-Analyzer/
+- Technical paper: [docs/Maximum_Subarray_Paper.pdf](docs/Maximum_Subarray_Paper.pdf)
+- Presentation: [presentation/Max_Subarray_Presentation.pptx](presentation/Max_Subarray_Presentation.pptx)
+
 ## Limits
 
 - All four stocks rose from 2011 to 2020, so the case study favors buy and hold.
