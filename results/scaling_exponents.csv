@@ -1,0 +1,4 @@
+algorithm,predicted_exponent,fitted_exponent_runtime,fitted_exponent_comparisons,n_range_used
+brute_force,2.0,1.962,2.0,5000-100000
+divide_and_conquer,1.0,1.046,1.09,5000-1000000
+kadane,1.0,0.995,1.0,5000-1000000
