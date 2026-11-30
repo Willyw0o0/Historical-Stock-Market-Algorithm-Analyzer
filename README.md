@@ -129,12 +129,6 @@ The suite has 25 tests. They cover single-element, empty, all-negative, all-posi
 
 William Andujar, solo project. Designed the study, ran the experiments, and wrote the paper
 
-## Links
-
-- Project website: [GITHUB PAGES URL]
-- Technical paper: [PAPER LINK]
-- Presentation: [PRESENTATION LINK]
-
 ## Limits
 
 - All four stocks rose from 2011 to 2020, so the case study favors buy and hold.
