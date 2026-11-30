@@ -73,8 +73,8 @@ Python 3.11 or newer, the standard library for the algorithms and the loader, py
 
 ## Installation
 
-    git clone https://github.com/[USERNAME]/CPS3440-Project.git
-    cd CPS3440-Project
+    git clone https://github.com/Willyw0o0/Historical-Stock-Market-Algorithm-Analyzer.git
+    cd Historical-Stock-Market-Algorithm-Analyzer
     python -m pip install -r requirements.txt
 
 ## How to run
@@ -106,7 +106,7 @@ The suite has 25 tests. They cover single-element, empty, all-negative, all-posi
 
 ## Project structure
 
-    CPS3440-Project/
+    Historical-Stock-Market-Algorithm-Analyzer/
     |-- README.md
     |-- LICENSE
     |-- .gitignore
