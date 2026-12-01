@@ -21,8 +21,6 @@ More figures are in `figures/`.
 
 Daily prices for AAPL, INTC, MSFT, and TSLA through 1 April 2020. The files hold 31,048 rows and yield 31,044 daily log returns. The code reads the Date and Adj Close columns.
 
-Source: Kaggle, "[DATASET TITLE]" by [AUTHOR], [URL]. License: [LICENSE].
-
 Benchmark inputs above 31,044 values are bootstrap samples drawn with replacement from the pooled real returns, with seed 42 plus N.
 
 ## Algorithms implemented
