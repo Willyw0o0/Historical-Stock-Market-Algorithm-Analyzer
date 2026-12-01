@@ -2,7 +2,7 @@
 
 Compares three maximum subarray algorithms on real daily stock returns. Finds the best single buy and sell window in a price history, measures how each algorithm scales, and uses the result as a hindsight ceiling for two trading rules.
 
-CPS 3440 Analysis of Algorithms, Fall 2026, New Jersey City University.
+CPS 3440 Analysis of Algorithms, Fall 2026, Kean University.
 The project analyzes past data and does not predict prices.
 
 ## Problem description
